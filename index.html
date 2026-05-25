@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiki – Piano Alimentare HYROX</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #f0f0f0; min-height: 100vh; }
+
+  .header { background: #111; border-bottom: 1px solid #222; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 36px; height: 36px; background: #e8003c; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: #fff; letter-spacing: -0.5px; }
+  .header h1 { font-size: 16px; font-weight: 600; color: #fff; }
+  .header-sub { font-size: 12px; color: #666; margin-top: 1px; }
+  .badge-stockholm { background: #e8003c15; border: 1px solid #e8003c40; color: #e8003c; font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+  .nav-tabs { display: flex; gap: 4px; background: #111; border: 1px solid #222; border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+  .tab { flex: 1; padding: 8px 12px; text-align: center; font-size: 13px; font-weight: 500; color: #666; border-radius: 7px; cursor: pointer; transition: all 0.15s; border: none; background: none; }
+  .tab.active { background: #e8003c; color: #fff; }
+  .tab:hover:not(.active) { background: #1a1a1a; color: #ccc; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* OGGI */
+  .today-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  .day-selector { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .day-selector select { background: #111; border: 1px solid #222; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; flex: 1; }
+  .day-badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+  .badge-hyrox { background: #e8003c20; border: 1px solid #e8003c50; color: #e8003c; }
+  .badge-intenso { background: #ff6b0020; border: 1px solid #ff6b0050; color: #ff6b00; }
+  .badge-medio_intenso { background: #f59e0b20; border: 1px solid #f59e0b50; color: #f59e0b; }
+  .badge-medio { background: #3b82f620; border: 1px solid #3b82f650; color: #3b82f6; }
+  .badge-leggero { background: #10b98120; border: 1px solid #10b98150; color: #10b981; }
+  .badge-riposo { background: #6b728020; border: 1px solid #6b728050; color: #9ca3af; }
+
+  .workout-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .workout-card h3 { font-size: 13px; color: #666; font-weight: 500; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .workout-info { display: flex; gap: 16px; flex-wrap: wrap; }
+  .winfo { text-align: center; }
+  .winfo-val { font-size: 22px; font-weight: 700; color: #fff; }
+  .winfo-lbl { font-size: 11px; color: #555; margin-top: 2px; }
+  .workout-title { font-size: 15px; font-weight: 600; color: #fff; margin-bottom: 12px; }
+
+  .macro-targets { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .macro-targets h3 { font-size: 13px; color: #666; font-weight: 500; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .macro-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .macro-name { font-size: 13px; color: #ccc; }
+  .macro-val { font-size: 14px; font-weight: 700; color: #fff; }
+  .macro-bar { height: 4px; border-radius: 2px; background: #222; margin-top: 4px; overflow: hidden; }
+  .macro-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+  .fill-prot { background: #e8003c; }
+  .fill-carb { background: #f59e0b; }
+  .fill-fat { background: #3b82f6; }
+  .fill-cal { background: #10b981; }
+  .kcal-total { font-size: 28px; font-weight: 800; color: #fff; }
+  .kcal-sub { font-size: 12px; color: #555; }
+
+  .meals-list { }
+  .meal-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .meal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .meal-name { font-size: 14px; font-weight: 600; color: #fff; }
+  .meal-time { font-size: 12px; color: #555; }
+  .meal-kcal { font-size: 13px; font-weight: 600; color: #e8003c; }
+  .food-item { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid #1a1a1a; }
+  .food-item:last-child { border-bottom: none; }
+  .food-name { font-size: 13px; color: #ccc; }
+  .food-macros { font-size: 11px; color: #555; }
+  .food-gram { font-size: 12px; color: #888; font-weight: 500; }
+
+  .tips-card { background: #111; border: 1px solid #1e3a1e; border-radius: 12px; padding: 16px; }
+  .tips-card h3 { font-size: 13px; color: #10b981; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .tip { font-size: 13px; color: #aaa; margin-bottom: 6px; padding-left: 12px; position: relative; }
+  .tip::before { content: '→'; position: absolute; left: 0; color: #10b981; }
+
+  /* SIDEBAR */
+  .sidebar {}
+  .stats-mini { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .stats-mini h3 { font-size: 13px; color: #666; font-weight: 500; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1a1a1a; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 12px; color: #666; }
+  .stat-value { font-size: 12px; font-weight: 600; color: #fff; }
+
+  .intake-tracker { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .intake-tracker h3 { font-size: 13px; color: #666; font-weight: 500; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .circle-wrap { display: flex; justify-content: center; margin: 8px 0 16px; }
+  .circle-big { position: relative; width: 100px; height: 100px; }
+  .circle-big svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .circle-big .center-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+  .circle-pct { font-size: 20px; font-weight: 800; color: #fff; }
+  .circle-lbl { font-size: 10px; color: #555; }
+
+  .integ-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 16px; }
+  .integ-card h3 { font-size: 13px; color: #666; font-weight: 500; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .integ-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+  .integ-name { font-size: 13px; color: #ccc; }
+  .integ-timing { font-size: 11px; color: #555; }
+  .integ-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-green { background: #10b981; }
+  .dot-amber { background: #f59e0b; }
+  .dot-red { background: #e8003c; }
+
+  /* SETTIMANA */
+  .week-table { width: 100%; border-collapse: collapse; background: #111; border-radius: 12px; overflow: hidden; border: 1px solid #222; }
+  .week-table th { background: #0f0f0f; padding: 12px 14px; font-size: 11px; color: #555; text-align: left; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; border-bottom: 1px solid #222; }
+  .week-table td { padding: 11px 14px; font-size: 13px; color: #ccc; border-bottom: 1px solid #1a1a1a; vertical-align: top; }
+  .week-table tr:last-child td { border-bottom: none; }
+  .week-table tr:hover td { background: #151515; }
+  .day-name { font-weight: 600; color: #fff; font-size: 13px; }
+  .workout-tag { font-size: 11px; color: #888; }
+  .cal-number { font-weight: 700; color: #fff; font-size: 15px; }
+  .macro-pills { display: flex; flex-direction: column; gap: 2px; }
+  .macro-pill { font-size: 11px; }
+  .meal-quick { font-size: 12px; color: #777; line-height: 1.5; }
+  .priority-tag { font-size: 11px; padding: 2px 7px; border-radius: 10px; display: inline-block; }
+
+  /* STORICO */
+  .chart-container { background: #111; border: 1px solid #222; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .chart-container h3 { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 16px; }
+  .chart-subtitle { font-size: 12px; color: #555; margin-top: -12px; margin-bottom: 16px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: #111; border: 1px solid #222; border-radius: 10px; padding: 14px; }
+  .stat-card-label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .stat-card-value { font-size: 22px; font-weight: 800; color: #fff; }
+  .stat-card-sub { font-size: 11px; color: #555; margin-top: 2px; }
+
+  .rimini-banner { background: linear-gradient(135deg, #1a0a0a, #0a0a0a); border: 1px solid #e8003c40; border-radius: 12px; padding: 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+  .rimini-icon { width: 48px; height: 48px; background: #e8003c; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .rimini-title { font-size: 16px; font-weight: 700; color: #fff; }
+  .rimini-sub { font-size: 13px; color: #888; margin-top: 4px; }
+  .rimini-stats { margin-left: auto; text-align: right; }
+  .rimini-countdown { font-size: 28px; font-weight: 800; color: #e8003c; }
+  .rimini-clabel { font-size: 11px; color: #555; }
+
+  @media (max-width: 768px) {
+    .today-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo">KK</div>
+    <div>
+      <div class="header h1" style="font-size:16px;font-weight:600;color:#fff;">Kiki – Piano Alimentare HYROX</div>
+      <div class="header-sub" style="font-size:12px;color:#666;margin-top:1px;">Chiara Accordini · 58 kg · Pro Doubles &amp; Singola</div>
+    </div>
+  </div>
+  <div class="badge-stockholm">🏆 Stoccolma 18-20 giu 2026</div>
+</div>
+
+<div class="container">
+
+  <!-- RIMINI BANNER -->
+  <div class="rimini-banner">
+    <div class="rimini-icon">🏃</div>
+    <div>
+      <div class="rimini-title">Gara Rimini – Singola Pro</div>
+      <div class="rimini-sub">Venerdì · Ore 12:50 · Partenza Milano ore 6:00</div>
+    </div>
+    <div class="rimini-stats">
+      <div class="rimini-countdown" id="days-countdown">4</div>
+      <div class="rimini-clabel">giorni alla gara</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="nav-tabs">
+    <button class="tab active" onclick="showTab('oggi')">📋 Piano del Giorno</button>
+    <button class="tab" onclick="showTab('settimana')">📅 Settimana Rimini</button>
+    <button class="tab" onclick="showTab('storico')">📊 Storico Allenamenti</button>
+    <button class="tab" onclick="showTab('integratori')">💊 Integratori</button>
+  </div>
+
+  <!-- OGGI -->
+  <div class="section active" id="tab-oggi">
+    <div class="day-selector">
+      <select id="day-picker" onchange="updateDay()">
+        <option value="today">Oggi – Lunedì 25 Mag</option>
+      </select>
+      <div class="day-badge badge-intenso" id="intensity-badge">INTENSO</div>
+    </div>
+
+    <div class="today-grid">
+      <div class="main-col">
+        <!-- Workout del giorno -->
+        <div class="workout-card" id="workout-info">
+          <h3>Allenamento rilevato (Garmin)</h3>
+          <div class="workout-title" id="wk-title">Garbagnate Milanese – 10 x 30 secondi</div>
+          <div class="workout-info">
+            <div class="winfo"><div class="winfo-val" id="wk-dist">8.3</div><div class="winfo-lbl">km</div></div>
+            <div class="winfo"><div class="winfo-val" id="wk-time">46:54</div><div class="winfo-lbl">durata</div></div>
+            <div class="winfo"><div class="winfo-val" id="wk-fc">148</div><div class="winfo-lbl">FC media</div></div>
+            <div class="winfo"><div class="winfo-val" id="wk-cal">478</div><div class="winfo-lbl">kcal bruciate</div></div>
+            <div class="winfo"><div class="winfo-val" id="wk-pace">5:39</div><div class="winfo-lbl">passo medio</div></div>
+          </div>
+        </div>
+
+        <!-- Target macros -->
+        <div class="macro-targets">
+          <h3>Target nutrizionali – giorno intenso</h3>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:16px;">
+            <div class="kcal-total" id="kcal-total">2.100</div>
+            <div class="kcal-sub">kcal totali</div>
+          </div>
+          <div class="macro-row"><span class="macro-name">Proteine</span><span class="macro-val" id="m-prot">128 g</span></div>
+          <div class="macro-bar"><div class="macro-fill fill-prot" id="bar-prot" style="width:60%"></div></div>
+          <div style="margin-bottom:10px;"></div>
+          <div class="macro-row"><span class="macro-name">Carboidrati</span><span class="macro-val" id="m-carb">232 g</span></div>
+          <div class="macro-bar"><div class="macro-fill fill-carb" id="bar-carb" style="width:75%"></div></div>
+          <div style="margin-bottom:10px;"></div>
+          <div class="macro-row"><span class="macro-name">Grassi</span><span class="macro-val" id="m-fat">52 g</span></div>
+          <div class="macro-bar"><div class="macro-fill fill-fat" id="bar-fat" style="width:40%"></div></div>
+          <div style="margin-bottom:10px;"></div>
+          <div class="macro-row"><span class="macro-name">Acqua</span><span class="macro-val">2.5 L</span></div>
+        </div>
+
+        <!-- Pasti -->
+        <div class="meals-list" id="meals-list"></div>
+
+        <!-- Tips -->
+        <div class="tips-card" id="tips-card">
+          <h3>⚡ Note per il giorno</h3>
+          <div id="tips-content"></div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <div class="stats-mini">
+          <h3>Ultima sessione Garmin</h3>
+          <div class="stat-row"><span class="stat-label">Data</span><span class="stat-value">22 mag 2026</span></div>
+          <div class="stat-row"><span class="stat-label">Tipo</span><span class="stat-value">Ripetute 30s</span></div>
+          <div class="stat-row"><span class="stat-label">Volume sett.</span><span class="stat-value">~30 km</span></div>
+          <div class="stat-row"><span class="stat-label">Sessioni/sett.</span><span class="stat-value">3-4</span></div>
+          <div class="stat-row"><span class="stat-label">Fase</span><span class="stat-value" style="color:#e8003c;">Pre-gara Rimini</span></div>
+        </div>
+
+        <div class="intake-tracker">
+          <h3>Stato idratazione</h3>
+          <div class="circle-wrap">
+            <div class="circle-big">
+              <svg viewBox="0 0 100 100" role="img" aria-label="Idratazione obiettivo 2.5L">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#1a1a1a" stroke-width="10"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" stroke-width="10" stroke-dasharray="160 251" stroke-linecap="round"/>
+              </svg>
+              <div class="center-text"><div class="circle-pct">2.0</div><div class="circle-lbl">/ 2.5 L</div></div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#555;text-align:center;">Aggiungi 500 ml entro sera</div>
+        </div>
+
+        <div class="integ-card">
+          <h3>Integratori oggi</h3>
+          <div class="integ-row">
+            <div><div class="integ-name">Omega-3</div><div class="integ-timing">Colazione · Pranzo · Cena</div></div>
+            <div class="integ-dot dot-green"></div>
+          </div>
+          <div class="integ-row">
+            <div><div class="integ-name">Aminoacidi</div><div class="integ-timing">Pre e post allenamento</div></div>
+            <div class="integ-dot dot-green"></div>
+          </div>
+          <div class="integ-row">
+            <div><div class="integ-name">Creatina</div><div class="integ-timing">Non questa settimana ❌</div></div>
+            <div class="integ-dot dot-red"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTIMANA -->
+  <div class="section" id="tab-settimana">
+    <h2 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:6px;">Settimana Pre-Gara Rimini</h2>
+    <p style="font-size:13px;color:#555;margin-bottom:20px;">25–30 maggio · Gara venerdì ore 12:50</p>
+    <table class="week-table">
+      <thead>
+        <tr>
+          <th>Giorno</th>
+          <th>Allenamento</th>
+          <th>Kcal</th>
+          <th>P / C / G</th>
+          <th>Pasti chiave</th>
+          <th>Priorità</th>
+        </tr>
+      </thead>
+      <tbody id="week-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- STORICO -->
+  <div class="section" id="tab-storico">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-label">Attività totali</div>
+        <div class="stat-card-value">170</div>
+        <div class="stat-card-sub">giu 2025 – mag 2026</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Km totali</div>
+        <div class="stat-card-value" id="tot-km">–</div>
+        <div class="stat-card-sub">corsa + hyrox</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Sessioni HYROX</div>
+        <div class="stat-card-value">7</div>
+        <div class="stat-card-sub">gare + prove</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">FC media</div>
+        <div class="stat-card-value" id="avg-fc">–</div>
+        <div class="stat-card-sub">bpm media annuale</div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <h3>Volume settimanale (km)</h3>
+      <p class="chart-subtitle">Ultime 12 settimane da Garmin</p>
+      <div style="position:relative;height:200px;"><canvas id="volumeChart" role="img" aria-label="Volume settimanale km ultime 12 settimane">Grafico volume settimanale.</canvas></div>
+    </div>
+
+    <div class="chart-container">
+      <h3>Distribuzione intensità allenamenti</h3>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;font-size:12px;color:#666;">
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#e8003c;display:inline-block;"></span>HYROX</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#ff6b00;display:inline-block;"></span>Intenso</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#f59e0b;display:inline-block;"></span>Medio-Intenso</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#3b82f6;display:inline-block;"></span>Medio</span>
+        <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#10b981;display:inline-block;"></span>Leggero</span>
+      </div>
+      <div style="position:relative;height:200px;"><canvas id="intensityChart" role="img" aria-label="Distribuzione intensità allenamenti">7 HYROX, 12 intenso, 12 medio-intenso, 111 medio, 12 leggero.</canvas></div>
+    </div>
+
+    <div class="chart-container">
+      <h3>Passo medio per tipo di sessione</h3>
+      <div style="position:relative;height:220px;"><canvas id="paceChart" role="img" aria-label="Passo medio per tipo di sessione">Grafico passo medio.</canvas></div>
+    </div>
+  </div>
+
+  <!-- INTEGRATORI -->
+  <div class="section" id="tab-integratori">
+    <h2 style="font-size:16px;font-weight:600;color:#fff;margin-bottom:6px;">Piano Integratori</h2>
+    <p style="font-size:13px;color:#555;margin-bottom:20px;">Settimana pre-gara Rimini · 58 kg</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="workout-card">
+        <h3>Omega-3</h3>
+        <div style="font-size:13px;color:#aaa;margin-top:8px;line-height:1.7;">
+          <div style="margin-bottom:6px;">✅ <strong style="color:#fff;">Lun–Gio:</strong> 3x al giorno (colazione, pranzo, cena)</div>
+          <div style="margin-bottom:6px;">❌ <strong style="color:#fff;">Venerdì gara:</strong> NON prendere (effetto anticoagulante lieve)</div>
+          <div style="margin-bottom:6px;">✅ <strong style="color:#fff;">Sabato:</strong> riprendi normalmente</div>
+          <div style="margin-top:12px;padding:10px;background:#1a1a1a;border-radius:8px;font-size:12px;color:#666;">
+            Effetto anti-infiammatorio. Aiuta il recupero. Non interferisce con le prestazioni ma meglio evitarlo nelle 12h pre-gara.
+          </div>
+        </div>
+      </div>
+
+      <div class="workout-card">
+        <h3>Aminoacidi</h3>
+        <div style="font-size:13px;color:#aaa;margin-top:8px;line-height:1.7;">
+          <div style="margin-bottom:6px;">✅ <strong style="color:#fff;">Giorni allenamento:</strong> Pre + post sessione</div>
+          <div style="margin-bottom:6px;">✅ <strong style="color:#fff;">Giorno gara:</strong> con colazione + subito dopo arrivo</div>
+          <div style="margin-bottom:6px;">🔁 <strong style="color:#fff;">Riposo:</strong> colazione o pranzo</div>
+          <div style="margin-top:12px;padding:10px;background:#1a1a1a;border-radius:8px;font-size:12px;color:#666;">
+            Supporto al recupero muscolare e sintesi proteica. Particolarmente utile con 3-4 sessioni/settimana.
+          </div>
+        </div>
+      </div>
+
+      <div class="workout-card" style="border-color:#e8003c40;grid-column:1/-1;">
+        <h3 style="color:#e8003c;">⚠ Creatina – Da NON iniziare questa settimana</h3>
+        <div style="font-size:13px;color:#aaa;margin-top:8px;line-height:1.7;">
+          <div style="margin-bottom:8px;">Il <strong style="color:#fff;">carico di creatina</strong> (20g/giorno x 5-7 giorni) provoca <strong style="color:#e8003c;">ritenzione idrica di 1-2 kg</strong> — peso morto il giorno della gara.</div>
+          <div style="margin-bottom:8px;">Il <strong style="color:#fff;">protocollo corretto</strong> dopo Rimini:</div>
+          <div style="padding:12px;background:#1a1a1a;border-radius:8px;">
+            <div style="font-size:12px;color:#888;margin-bottom:4px;">Settimana successiva alla gara:</div>
+            <div style="font-size:13px;color:#fff;font-weight:600;">Mantenimento: 3-5g/giorno, ogni giorno, preferibilmente post-allenamento</div>
+            <div style="font-size:12px;color:#555;margin-top:4px;">Nessun carico necessario con assunzione regolare. Effetto pieno in 3-4 settimane → pronta per Stoccolma.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const ACTIVITIES = [{"data": "2026-05-22", "titolo": "Garbagnate Milanese - 10 x 30 secondi", "distanza": 8.3, "tempo": "00:46:54", "fc_media": 148, "calorie": 478, "passo_medio": "5:39", "intensita": "intenso"}, {"data": "2026-05-19", "titolo": "Garbagnate Milanese - Una tira l'altra", "distanza": 11.1, "tempo": "01:06:02", "fc_media": 156, "calorie": 703, "passo_medio": "5:57", "intensita": "medio_intenso"}, {"data": "2026-05-18", "titolo": "Garbagnate Milanese - 7 + 3 progressione", "distanza": 10.18, "tempo": "00:54:33", "fc_media": 152, "calorie": 596, "passo_medio": "5:21", "intensita": "medio_intenso"}, {"data": "2026-05-16", "titolo": "Cesate - 5 x 1000 ripetute", "distanza": 8.67, "tempo": "00:50:37", "fc_media": 149, "calorie": 507, "passo_medio": "5:51", "intensita": "intenso"}, {"data": "2026-05-13", "titolo": "Garbagnate Milanese Corsa", "distanza": 4.35, "tempo": "00:25:00", "fc_media": 138, "calorie": 250, "passo_medio": "5:45", "intensita": "medio"}, {"data": "2026-05-12", "titolo": "Garbagnate Milanese - 600 400 200", "distanza": 10.45, "tempo": "00:55:31", "fc_media": 160, "calorie": 608, "passo_medio": "5:19", "intensita": "medio"}, {"data": "2026-05-11", "titolo": "Garbagnate Milanese Corsa", "distanza": 8.96, "tempo": "00:44:58", "fc_media": 163, "calorie": 521, "passo_medio": "5:01", "intensita": "medio"}, {"data": "2026-05-09", "titolo": "Garbagnate Milanese - Un minuto un minuto", "distanza": 8.8, "tempo": "00:46:10", "fc_media": 162, "calorie": 526, "passo_medio": "5:15", "intensita": "medio"}, {"data": "2026-05-07", "titolo": "Garbagnate Milanese - 10 per 500", "distanza": 10.78, "tempo": "01:08:39", "fc_media": 145, "calorie": 654, "passo_medio": "6:22", "intensita": "intenso"}, {"data": "2026-05-04", "titolo": "Garbagnate Milanese - 8 lenti", "distanza": 9.71, "tempo": "01:01:51", "fc_media": 141, "calorie": 574, "passo_medio": "6:22", "intensita": "leggero"}, {"data": "2026-05-02", "titolo": "Cesate - 10 per 30 / 30", "distanza": 10.48, "tempo": "00:58:41", "fc_media": 143, "calorie": 591, "passo_medio": "5:36", "intensita": "intenso"}, {"data": "2026-04-29", "titolo": "Garbagnate Milanese - 300 forte e poi 500 per 6", "distanza": 9.19, "tempo": "00:56:12", "fc_media": 152, "calorie": 553, "passo_medio": "6:07", "intensita": "medio"}, {"data": "2026-04-28", "titolo": "Garbagnate Milanese Corsa", "distanza": 4.8, "tempo": "00:37:35", "fc_media": 163, "calorie": 399, "passo_medio": "7:50", "intensita": "medio"}, {"data": "2026-04-27", "titolo": "Garbagnate Milanese Corsa", "distanza": 8.12, "tempo": "00:42:53", "fc_media": 157, "calorie": 473, "passo_medio": "5:17", "intensita": "medio"}, {"data": "2026-04-25", "titolo": "Garbagnate Milanese - 1 min 2 min 3 minions", "distanza": 9.54, "tempo": "00:49:27", "fc_media": 156, "calorie": 546, "passo_medio": "5:11", "intensita": "medio"}, {"data": "2026-04-21", "titolo": "Garbagnate Milanese - Piano forte forte", "distanza": 9.06, "tempo": "00:47:46", "fc_media": 157, "calorie": 535, "passo_medio": "5:16", "intensita": "intenso"}, {"data": "2026-04-20", "titolo": "Garbagnate Milanese Corsa", "distanza": 7.24, "tempo": "00:41:04", "fc_media": 146, "calorie": 422, "passo_medio": "5:40", "intensita": "medio"}, {"data": "2026-04-18", "titolo": "Garbagnate Milanese - 9 k progressione", "distanza": 9.13, "tempo": "00:48:36", "fc_media": 151, "calorie": 519, "passo_medio": "5:19", "intensita": "medio_intenso"}, {"data": "2026-04-15", "titolo": "Garbagnate Milanese - 5 x 10 ritmo 10", "distanza": 10.85, "tempo": "01:03:20", "fc_media": 144, "calorie": 616, "passo_medio": "5:50", "intensita": "intenso"}, {"data": "2026-04-14", "titolo": "Prova hyrox pro singola", "distanza": 9.55, "tempo": "01:15:33", "fc_media": 149, "calorie": 691, "passo_medio": "7:55", "intensita": "hyrox"}, {"data": "2026-04-11", "titolo": "Cesate Corsa", "distanza": 8.01, "tempo": "00:44:19", "fc_media": 166, "calorie": 504, "passo_medio": "5:32", "intensita": "medio"}, {"data": "2026-04-10", "titolo": "Garbagnate Milanese - Dieci per tre piu uno", "distanza": 7.92, "tempo": "00:47:09", "fc_media": 149, "calorie": 478, "passo_medio": "5:57", "intensita": "medio"}, {"data": "2026-04-07", "titolo": "Garbagnate Milanese - Sette piu tre allunghi", "distanza": 11.35, "tempo": "00:59:41", "fc_media": 154, "calorie": 658, "passo_medio": "5:16", "intensita": "medio_intenso"}, {"data": "2026-04-04", "titolo": "Cesate - 10x300 e 200 surplasse", "distanza": 9.46, "tempo": "00:52:13", "fc_media": 147, "calorie": 529, "passo_medio": "5:31", "intensita": "medio_intenso"}, {"data": "2026-04-01", "titolo": "Garbagnate Milanese - Fartlek 1/2/3/2/3/2/1", "distanza": 10.63, "tempo": "00:54:50", "fc_media": 159, "calorie": 606, "passo_medio": "5:10", "intensita": "medio_intenso"}, {"data": "2026-03-31", "titolo": "Garbagnate Milanese - 10 k e allunghi", "distanza": 10.79, "tempo": "01:01:08", "fc_media": 165, "calorie": 687, "passo_medio": "5:40", "intensita": "intenso"}, {"data": "2026-03-29", "titolo": "Arese Corsa", "distanza": 10.01, "tempo": "00:44:21", "fc_media": 180, "calorie": 579, "passo_medio": "4:26", "intensita": "medio"}, {"data": "2026-03-24", "titolo": "PROVA HYROX DOUBLE PRO", "distanza": 9.52, "tempo": "01:03:18", "fc_media": 166, "calorie": 704, "passo_medio": "6:39", "intensita": "hyrox"}, {"data": "2026-03-20", "titolo": "Garbagnate Milanese - 7 piu 2 lenti", "distanza": 10.8, "tempo": "00:55:21", "fc_media": 160, "calorie": 625, "passo_medio": "5:08", "intensita": "leggero"}, {"data": "2026-03-18", "titolo": "Garbagnate Milanese - 3 per 2000", "distanza": 10.58, "tempo": "00:55:48", "fc_media": 159, "calorie": 627, "passo_medio": "5:16", "intensita": "medio"}, {"data": "2026-03-17", "titolo": "Garbagnate Milanese - 9 k piu allunghi", "distanza": 10.69, "tempo": "00:58:15", "fc_media": 161, "calorie": 661, "passo_medio": "5:27", "intensita": "medio_intenso"}, {"data": "2026-03-15", "titolo": "Garbagnate Milanese Corsa", "distanza": 11.96, "tempo": "01:03:46", "fc_media": 149, "calorie": 697, "passo_medio": "5:20", "intensita": "medio"}, {"data": "2026-03-13", "titolo": "Garbagnate Milanese - Allenamento Firenze", "distanza": 11.03, "tempo": "00:56:33", "fc_media": 162, "calorie": 643, "passo_medio": "5:08", "intensita": "medio"}, {"data": "2026-03-08", "titolo": "Run for life", "distanza": 10.06, "tempo": "00:46:07", "fc_media": 166, "calorie": 559, "passo_medio": "4:35", "intensita": "medio"}, {"data": "2026-03-05", "titolo": "Garbagnate Milanese - 300 per 10", "distanza": 7.02, "tempo": "00:45:10", "fc_media": 139, "calorie": 398, "passo_medio": "6:26", "intensita": "medio"}, {"data": "2026-03-03", "titolo": "Garbagnate Milanese - 300+700 per sei", "distanza": 12.05, "tempo": "01:03:22", "fc_media": 155, "calorie": 699, "passo_medio": "5:15", "intensita": "medio"}, {"data": "2026-03-02", "titolo": "Garbagnate Milanese - 8 piu allunghi 200", "distanza": 10.29, "tempo": "00:54:24", "fc_media": 160, "calorie": 615, "passo_medio": "5:17", "intensita": "medio_intenso"}, {"data": "2026-02-24", "titolo": "Garbagnate Milanese - 10X500", "distanza": 10.95, "tempo": "00:56:05", "fc_media": 157, "calorie": 624, "passo_medio": "5:08", "intensita": "intenso"}, {"data": "2026-02-23", "titolo": "Garbagnate Milanese - 15 15", "distanza": 10.22, "tempo": "00:52:56", "fc_media": 157, "calorie": 593, "passo_medio": "5:11", "intensita": "medio"}, {"data": "2026-02-20", "titolo": "Garbagnate Milanese - 1500 + 500 lenti per 4", "distanza": 12.42, "tempo": "01:06:41", "fc_media": 157, "calorie": 734, "passo_medio": "5:22", "intensita": "leggero"}, {"data": "2026-02-16", "titolo": "Garbagnate Milanese - 10 k piu allunghi", "distanza": 11.37, "tempo": "01:02:59", "fc_media": 138, "calorie": 601, "passo_medio": "5:33", "intensita": "medio_intenso"}, {"data": "2026-02-15", "titolo": "Garbagnate Milanese - 5 x 1000", "distanza": 10.48, "tempo": "00:57:40", "fc_media": 156, "calorie": 618, "passo_medio": "5:30", "intensita": "intenso"}, {"data": "2026-02-12", "titolo": "Garbagnate Milanese Corsa", "distanza": 11.12, "tempo": "01:00:15", "fc_media": 156, "calorie": 656, "passo_medio": "5:25", "intensita": "medio"}, {"data": "2026-02-09", "titolo": "Garbagnate Milanese - 50+10 lento progressivo", "distanza": 11.08, "tempo": "01:00:31", "fc_media": 150, "calorie": 640, "passo_medio": "5:28", "intensita": "medio_intenso"}, {"data": "2026-02-08", "titolo": "Cesate Corsa", "distanza": 9.16, "tempo": "00:50:05", "fc_media": 162, "calorie": 562, "passo_medio": "5:28", "intensita": "medio"}, {"data": "2026-02-06", "titolo": "Garbagnate Milanese - progressione", "distanza": 11.31, "tempo": "00:59:41", "fc_media": 161, "calorie": 667, "passo_medio": "5:17", "intensita": "medio_intenso"}, {"data": "2026-01-31", "titolo": "Hyrox torino singola pro", "distanza": 10.12, "tempo": "01:22:32", "fc_media": 143, "calorie": 676, "passo_medio": "8:09", "intensita": "hyrox"}, {"data": "2026-01-27", "titolo": "Garbagnate Milanese - Pre hyrox 1", "distanza": 9.36, "tempo": "00:47:48", "fc_media": 159, "calorie": 546, "passo_medio": "5:07", "intensita": "hyrox"}, {"data": "2026-01-20", "titolo": "Garbagnate Milanese - 1500 1000 500 X 2", "distanza": 9.79, "tempo": "00:51:38", "fc_media": 164, "calorie": 602, "passo_medio": "5:16", "intensita": "medio"}, {"data": "2026-01-19", "titolo": "Garbagnate Milanese - 8 k e 10 allunghi", "distanza": 9.31, "tempo": "00:50:16", "fc_media": 161, "calorie": 590, "passo_medio": "5:24", "intensita": "medio_intenso"}, {"data": "2025-12-28", "titolo": "Cesate Corsa", "distanza": 12.01, "tempo": "01:00:37", "fc_media": 131, "calorie": 589, "passo_medio": "5:03", "intensita": "medio"}, {"data": "2025-12-27", "titolo": "Garbagnate Milanese - Post Natale 27/12/25", "distanza": 9.77, "tempo": "00:50:08", "fc_media": 155, "calorie": 577, "passo_medio": "5:08", "intensita": "medio"}, {"data": "2025-12-19", "titolo": "Garbagnate Milanese Corsa", "distanza": 9.2, "tempo": "00:44:45", "fc_media": 161, "calorie": 538, "passo_medio": "4:52", "intensita": "medio"}, {"data": "2025-12-14", "titolo": "Monza Corsa", "distanza": 9.5, "tempo": "00:42:29", "fc_media": 167, "calorie": 541, "passo_medio": "4:28", "intensita": "medio"}, {"data": "2025-12-07", "titolo": "HYROX SINGOLA PRO VERONA", "distanza": 8.17, "tempo": "01:20:49", "fc_media": 142, "calorie": 734, "passo_medio": "9:54", "intensita": "hyrox"}, {"data": "2025-12-01", "titolo": "Garbagnate Milanese - Pregara 1", "distanza": 9.22, "tempo": "00:46:47", "fc_media": 151, "calorie": 540, "passo_medio": "5:05", "intensita": "leggero"}, {"data": "2025-11-24", "titolo": "7 + 3 progressione", "distanza": 10.2, "tempo": "00:52:19", "fc_media": 154, "calorie": 575, "passo_medio": "5:08", "intensita": "medio_intenso"}, {"data": "2025-11-18", "titolo": "Prova hyrox singola PRO", "distanza": 9.47, "tempo": "01:12:33", "fc_media": 166, "calorie": 840, "passo_medio": "7:40", "intensita": "hyrox"}, {"data": "2025-11-04", "titolo": "Garbagnate Milanese - 20 per 200", "distanza": 11.24, "tempo": "01:13:02", "fc_media": 135, "calorie": 582, "passo_medio": "6:30", "intensita": "intenso"}, {"data": "2025-10-29", "titolo": "Garbagnate Milanese - 3 k piu 8x8", "distanza": 9.78, "tempo": "00:54:08", "fc_media": 146, "calorie": 577, "passo_medio": "5:32", "intensita": "intenso"}, {"data": "2025-10-24", "titolo": "Garbagnate Milanese - 11 k 10 per 800", "distanza": 12.02, "tempo": "01:13:15", "fc_media": 152, "calorie": 759, "passo_medio": "6:06", "intensita": "intenso"}, {"data": "2025-10-12", "titolo": "Cesate - 4 + 6x500+500", "distanza": 10.11, "tempo": "00:52:52", "fc_media": 161, "calorie": 589, "passo_medio": "5:14", "intensita": "intenso"}, {"data": "2025-09-24", "titolo": "Garbagnate Milanese - Pre hyrox", "distanza": 7.81, "tempo": "00:40:32", "fc_media": 161, "calorie": 452, "passo_medio": "5:11", "intensita": "hyrox"}, {"data": "2025-08-24", "titolo": "Siniscola - 1+1+0.5 x 4", "distanza": 12.28, "tempo": "01:03:43", "fc_media": 168, "calorie": 735, "passo_medio": "5:11", "intensita": "intenso"}, {"data": "2025-07-31", "titolo": "Garbagnate Milanese - 5x1200 ripetute", "distanza": 9.13, "tempo": "00:56:22", "fc_media": 155, "calorie": 590, "passo_medio": "6:11", "intensita": "intenso"}, {"data": "2025-07-24", "titolo": "Garbagnate Milanese - rip 200 + 2 k", "distanza": 8.24, "tempo": "00:53:10", "fc_media": 145, "calorie": 494, "passo_medio": "6:27", "intensita": "intenso"}, {"data": "2025-07-17", "titolo": "Cesate - rip 500+300", "distanza": 8.6, "tempo": "00:53:51", "fc_media": 146, "calorie": 523, "passo_medio": "6:16", "intensita": "intenso"}, {"data": "2025-07-04", "titolo": "Garbagnate Milanese - Ripetute 34 gradi", "distanza": 9.74, "tempo": "01:06:23", "fc_media": 148, "calorie": 648, "passo_medio": "6:49", "intensita": "intenso"}];
+
+const PESO = 58;
+
+const MACROS = {
+  hyrox:        { kcal: 2300, prot: 130, carb: 260, fat: 55, label: 'HYROX / Simulazione' },
+  intenso:      { kcal: 2100, prot: 128, carb: 232, fat: 52, label: 'Intenso (ripetute)' },
+  medio_intenso:{ kcal: 1950, prot: 122, carb: 210, fat: 50, label: 'Medio-intenso' },
+  medio:        { kcal: 1800, prot: 116, carb: 185, fat: 48, label: 'Medio' },
+  leggero:      { kcal: 1650, prot: 116, carb: 160, fat: 46, label: 'Leggero / Recovery' },
+  riposo:       { kcal: 1500, prot: 116, carb: 130, fat: 44, label: 'Riposo' }
+};
+
+const MEALS = {
+  hyrox: [
+    { nome: 'Colazione (entro 30 min)', ora: '07:00', kcal: 520, cibi: [
+      { nome: 'Fiocchi d\'avena', g: '80g', macros: '55g C, 10g P' },
+      { nome: 'Uova intere', g: '3 uova', macros: '18g P, 15g G' },
+      { nome: 'Banana', g: '1 media', macros: '27g C' },
+      { nome: 'Caffè', g: 'q.b.', macros: '0' }
+    ]},
+    { nome: 'Pre-workout', ora: '10:00', kcal: 200, cibi: [
+      { nome: 'Riso soffiato o barretta', g: '40g', macros: '30g C' },
+      { nome: 'Aminoacidi', g: '1 dose', macros: '' }
+    ]},
+    { nome: 'Post-workout / Pranzo', ora: '13:00', kcal: 650, cibi: [
+      { nome: 'Riso o pasta', g: '100g secco', macros: '74g C, 7g P' },
+      { nome: 'Pollo o tonno', g: '150g', macros: '35g P' },
+      { nome: 'Verdura + olio EVO', g: 'q.b.', macros: '15g G' }
+    ]},
+    { nome: 'Spuntino', ora: '16:30', kcal: 230, cibi: [
+      { nome: 'Yogurt greco 0%', g: '200g', macros: '20g P, 8g C' },
+      { nome: 'Frutta secca', g: '20g', macros: '12g G' }
+    ]},
+    { nome: 'Cena', ora: '19:30', kcal: 680, cibi: [
+      { nome: 'Pasta integrale', g: '90g secco', macros: '65g C, 8g P' },
+      { nome: 'Salmone o uova', g: '150g', macros: '30g P, 12g G' },
+      { nome: 'Insalata + olio EVO', g: 'q.b.', macros: '10g G' }
+    ]}
+  ],
+  intenso: [
+    { nome: 'Colazione (entro 30 min)', ora: '07:00', kcal: 450, cibi: [
+      { nome: 'Fette biscottate integrali', g: '4 fette', macros: '48g C' },
+      { nome: 'Miele', g: '1 cucchiaio', macros: '17g C' },
+      { nome: 'Uova strapazzate', g: '3 uova', macros: '18g P, 15g G' }
+    ]},
+    { nome: 'Spuntino pre-workout', ora: '10:30', kcal: 180, cibi: [
+      { nome: 'Banana', g: '1 grande', macros: '30g C' },
+      { nome: 'Aminoacidi', g: '1 dose', macros: '8g P' }
+    ]},
+    { nome: 'Pranzo / post-workout', ora: '13:30', kcal: 580, cibi: [
+      { nome: 'Riso bianco', g: '100g secco', macros: '74g C, 7g P' },
+      { nome: 'Uova (4 intere)', g: '4 uova', macros: '24g P, 20g G' },
+      { nome: 'Insalata + olio EVO', g: 'q.b.', macros: '10g G' }
+    ]},
+    { nome: 'Spuntino', ora: '16:30', kcal: 220, cibi: [
+      { nome: 'Yogurt greco', g: '200g', macros: '20g P, 8g C' },
+      { nome: 'Mela', g: '1 media', macros: '20g C' }
+    ]},
+    { nome: 'Cena', ora: '19:30', kcal: 630, cibi: [
+      { nome: 'Pasta o riso', g: '90g secco', macros: '65g C, 8g P' },
+      { nome: 'Pesce o pollo', g: '150g', macros: '30g P' },
+      { nome: 'Verdure + olio EVO', g: 'abbondante', macros: '12g G' }
+    ]}
+  ],
+  medio_intenso: [
+    { nome: 'Colazione', ora: '07:00', kcal: 420, cibi: [
+      { nome: 'Avena', g: '60g', macros: '40g C, 8g P' },
+      { nome: 'Uova', g: '2 intere + 2 albumi', macros: '20g P, 10g G' },
+      { nome: 'Frutta', g: '150g', macros: '20g C' }
+    ]},
+    { nome: 'Pranzo', ora: '13:00', kcal: 550, cibi: [
+      { nome: 'Riso o pasta', g: '90g secco', macros: '65g C' },
+      { nome: 'Proteina (pollo/tonno/uova)', g: '130g', macros: '28g P' },
+      { nome: 'Verdure + olio', g: 'q.b.', macros: '10g G' }
+    ]},
+    { nome: 'Spuntino', ora: '16:00', kcal: 200, cibi: [
+      { nome: 'Yogurt greco', g: '150g', macros: '15g P' },
+      { nome: 'Dattero o banana', g: '1', macros: '20g C' }
+    ]},
+    { nome: 'Cena', ora: '19:30', kcal: 580, cibi: [
+      { nome: 'Pasta o riso', g: '80g secco', macros: '58g C' },
+      { nome: 'Carne magra o pesce', g: '150g', macros: '30g P' },
+      { nome: 'Verdure', g: 'q.b.', macros: '' }
+    ]}
+  ],
+  medio: [
+    { nome: 'Colazione', ora: '07:30', kcal: 380, cibi: [
+      { nome: 'Fette biscottate o avena', g: '3 fette / 50g', macros: '38g C' },
+      { nome: 'Uova o yogurt greco', g: '2 uova / 150g', macros: '16g P' },
+      { nome: 'Frutta', g: '1 pezzo', macros: '20g C' }
+    ]},
+    { nome: 'Pranzo', ora: '13:00', kcal: 500, cibi: [
+      { nome: 'Pasta o riso', g: '80g secco', macros: '58g C' },
+      { nome: 'Proteina', g: '120g', macros: '26g P' },
+      { nome: 'Verdure crude o cotte', g: 'q.b.', macros: '' }
+    ]},
+    { nome: 'Spuntino', ora: '16:30', kcal: 180, cibi: [
+      { nome: 'Frutta o yogurt', g: '200g', macros: '15g P / 20g C' }
+    ]},
+    { nome: 'Cena', ora: '20:00', kcal: 540, cibi: [
+      { nome: 'Cereali o legumi', g: '70g secco', macros: '50g C, 12g P' },
+      { nome: 'Proteina', g: '130g', macros: '28g P' },
+      { nome: 'Verdure + olio', g: 'q.b.', macros: '10g G' }
+    ]}
+  ],
+  leggero: [
+    { nome: 'Colazione', ora: '08:00', kcal: 350, cibi: [
+      { nome: 'Avena o fette biscottate', g: '50g / 3 fette', macros: '35g C' },
+      { nome: 'Uova o fiocchi latte', g: '2 uova / 200g', macros: '18g P' }
+    ]},
+    { nome: 'Pranzo', ora: '13:00', kcal: 450, cibi: [
+      { nome: 'Riso o pasta', g: '70g secco', macros: '50g C' },
+      { nome: 'Pesce magro o pollo', g: '120g', macros: '24g P' },
+      { nome: 'Verdure', g: 'abbondanti', macros: '' }
+    ]},
+    { nome: 'Cena', ora: '20:00', kcal: 480, cibi: [
+      { nome: 'Pasta o riso', g: '70g secco', macros: '50g C' },
+      { nome: 'Proteina leggera', g: '120g', macros: '24g P' },
+      { nome: 'Verdure + olio EVO', g: 'q.b.', macros: '8g G' }
+    ]}
+  ],
+  riposo: [
+    { nome: 'Colazione', ora: '08:00', kcal: 320, cibi: [
+      { nome: 'Avena', g: '50g', macros: '33g C, 6g P' },
+      { nome: 'Yogurt greco', g: '150g', macros: '15g P' },
+      { nome: 'Frutta', g: '1 pezzo', macros: '20g C' }
+    ]},
+    { nome: 'Pranzo', ora: '13:00', kcal: 400, cibi: [
+      { nome: 'Pasta o riso', g: '60g secco', macros: '43g C' },
+      { nome: 'Proteina', g: '120g', macros: '24g P' },
+      { nome: 'Verdure abbondanti', g: 'q.b.', macros: '' }
+    ]},
+    { nome: 'Cena', ora: '20:00', kcal: 400, cibi: [
+      { nome: 'Legumi o cereali', g: '60g', macros: '35g C, 12g P' },
+      { nome: 'Proteina leggera', g: '100g', macros: '20g P' },
+      { nome: 'Verdure', g: 'q.b.', macros: '' }
+    ]}
+  ]
+};
+
+const TIPS = {
+  hyrox: ['Carica carboidrati la sera prima', 'Pre-gara: pasto leggero 2h30 prima', 'Gel o dattero 15 min pre-start', 'Post-gara: proteine + carb entro 30 min', 'Omega-3: sospendi giorno gara'],
+  intenso: ['Banana o dattero 30 min pre-workout', 'Aminoacidi pre e post sessione', 'Reidrata bene durante la sessione', 'Cena ricca di carboidrati se allenamento tardo'],
+  medio_intenso: ['Colazione abbondante se alleni a metà mattina', 'Non saltare lo spuntino pomeridiano', 'Verdure abbondanti a pranzo'],
+  medio: ['Giornata equilibrata, nessuna restrizione', 'Idratazione regolare 2-2.5L', 'Buon recupero con riposo adeguato'],
+  leggero: ['Giorno di scarico carbo (-20%)', 'Priorità al recupero e al sonno', 'Massima attenzione alle proteine per preservare la massa'],
+  riposo: ['Carbo ridotti, proteine stabili', 'Focus sul sonno e la mobilità', 'Giorno ideale per cucinare in anticipo']
+};
+
+const WEEK_RIMINI = [
+  { giorno: 'Lunedì 25 mag', workout: 'Ripetute brevi (30s) – intenso', intensita: 'intenso', note: 'Ultima sessione intensa prima del taper' },
+  { giorno: 'Martedì 26 mag', workout: 'Corsa media – medio', intensita: 'medio', note: 'Volume moderato, gestione carico' },
+  { giorno: 'Mercoledì 27 mag', workout: 'Recovery / mobilità', intensita: 'leggero', note: 'Scarico, attiva recupero' },
+  { giorno: 'Giovedì 28 mag', workout: 'Allunghi leggeri o riposo', intensita: 'leggero', note: '⭐ Carico carbo serale' },
+  { giorno: 'Venerdì 29 mag', workout: '🏆 GARA RIMINI – ore 12:50', intensita: 'hyrox', note: 'Partenza Milano ore 6:00' },
+  { giorno: 'Sabato 30 mag', workout: 'Riposo attivo / ritorno', intensita: 'riposo', note: 'Recupero post-gara' }
+];
+
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function updateDay() {
+  renderDay('intenso', ACTIVITIES[0]);
+}
+
+function renderDay(intensita, act) {
+  const macro = MACROS[intensita];
+  document.getElementById('intensity-badge').className = 'day-badge badge-' + intensita;
+  document.getElementById('intensity-badge').textContent = macro.label.toUpperCase();
+  document.getElementById('kcal-total').textContent = macro.kcal.toLocaleString('it');
+  document.getElementById('m-prot').textContent = macro.prot + ' g';
+  document.getElementById('m-carb').textContent = macro.carb + ' g';
+  document.getElementById('m-fat').textContent = macro.fat + ' g';
+  document.getElementById('bar-prot').style.width = Math.round((macro.prot * 4 / macro.kcal) * 100) + '%';
+  document.getElementById('bar-carb').style.width = Math.round((macro.carb * 4 / macro.kcal) * 100) + '%';
+  document.getElementById('bar-fat').style.width = Math.round((macro.fat * 9 / macro.kcal) * 100) + '%';
+
+  if (act) {
+    document.getElementById('wk-title').textContent = act.titolo;
+    document.getElementById('wk-dist').textContent = act.distanza.toFixed(1);
+    document.getElementById('wk-time').textContent = act.tempo.replace('00:', '').substring(0, 5);
+    document.getElementById('wk-fc').textContent = act.fc_media;
+    document.getElementById('wk-cal').textContent = act.calorie;
+    document.getElementById('wk-pace').textContent = act.passo_medio;
+  }
+
+  const meals = MEALS[intensita] || MEALS['medio'];
+  const mealHtml = meals.map(m => `
+    <div class="meal-card">
+      <div class="meal-header">
+        <div>
+          <div class="meal-name">${m.nome}</div>
+          <div class="meal-time">${m.ora}</div>
+        </div>
+        <div class="meal-kcal">${m.kcal} kcal</div>
+      </div>
+      ${m.cibi.map(c => `
+        <div class="food-item">
+          <div>
+            <div class="food-name">${c.nome}</div>
+            ${c.macros ? '<div class="food-macros">' + c.macros + '</div>' : ''}
+          </div>
+          <div class="food-gram">${c.g}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+  document.getElementById('meals-list').innerHTML = mealHtml;
+
+  const tips = TIPS[intensita] || TIPS['medio'];
+  document.getElementById('tips-content').innerHTML = tips.map(t => `<div class="tip">${t}</div>`).join('');
+}
+
+function renderWeek() {
+  const tbody = document.getElementById('week-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = WEEK_RIMINI.map(d => {
+    const m = MACROS[d.intensita];
+    const isGara = d.intensita === 'hyrox';
+    return `<tr style="${isGara ? 'background:#1a0a0a;' : ''}">
+      <td>
+        <div class="day-name" style="${isGara ? 'color:#e8003c;' : ''}">${d.giorno}</div>
+        <div class="workout-tag">${d.note}</div>
+      </td>
+      <td>
+        <span class="day-badge badge-${d.intensita}" style="font-size:10px;padding:2px 8px;">${m.label}</span>
+        <div style="font-size:12px;color:#777;margin-top:4px;">${d.workout}</div>
+      </td>
+      <td><div class="cal-number">${m.kcal.toLocaleString('it')}</div><div style="font-size:10px;color:#555;">kcal</div></td>
+      <td>
+        <div class="macro-pills">
+          <div class="macro-pill" style="color:#e8003c;">P: ${m.prot}g</div>
+          <div class="macro-pill" style="color:#f59e0b;">C: ${m.carb}g</div>
+          <div class="macro-pill" style="color:#3b82f6;">G: ${m.fat}g</div>
+        </div>
+      </td>
+      <td class="meal-quick">${isGara ? 'Colaz. ore 5:30 · Spunto ore 7:30 · Ultimo pasto 10:15' : m.label.includes('Ripos') ? 'Pasti leggeri, proteine invariate' : 'Colaz · Pranzo · Spuntino · Cena'}</td>
+      <td>${isGara ? '<span class="priority-tag" style="background:#e8003c20;color:#e8003c;border:1px solid #e8003c40;">⚡ GARA</span>' : d.intensita === 'leggero' && d.giorno.includes('Giov') ? '<span class="priority-tag" style="background:#f59e0b20;color:#f59e0b;">⭐ Carico C</span>' : '<span class="priority-tag" style="background:#1a1a1a;color:#555;">Standard</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCharts() {
+  const acts = ACTIVITIES.filter(a => a.distanza > 3);
+  const byWeek = {};
+  acts.forEach(a => {
+    const d = new Date(a.data);
+    const week = Math.floor((new Date('2025-06-23') - d) / (7 * 86400000));
+    const wk = -week;
+    if (!byWeek[wk]) byWeek[wk] = 0;
+    byWeek[wk] += a.distanza;
+  });
+  const wks = Object.keys(byWeek).sort((a,b) => +a - +b).slice(-12);
+  const vols = wks.map(w => Math.round(byWeek[w] * 10) / 10);
+
+  new Chart(document.getElementById('volumeChart'), {
+    type: 'bar',
+    data: {
+      labels: wks.map((w, i) => 'Sett ' + (i + 1)),
+      datasets: [{ label: 'Km', data: vols, backgroundColor: '#e8003c80', borderColor: '#e8003c', borderWidth: 1, borderRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#555', font: { size: 11 } }, grid: { color: '#1a1a1a' } }, y: { ticks: { color: '#555', font: { size: 11 } }, grid: { color: '#1a1a1a' } } } }
+  });
+
+  const counts = { hyrox: 0, intenso: 0, medio_intenso: 0, medio: 0, leggero: 0 };
+  ACTIVITIES.filter(a => a.distanza > 2).forEach(a => { if (counts[a.intensita] !== undefined) counts[a.intensita]++; });
+  new Chart(document.getElementById('intensityChart'), {
+    type: 'bar',
+    data: {
+      labels: ['HYROX', 'Intenso', 'Medio-intenso', 'Medio', 'Leggero'],
+      datasets: [{ data: [counts.hyrox, counts.intenso, counts.medio_intenso, counts.medio, counts.leggero], backgroundColor: ['#e8003c', '#ff6b00', '#f59e0b', '#3b82f6', '#10b981'], borderRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#555', font: { size: 11 } }, grid: { color: '#1a1a1a' } }, y: { ticks: { color: '#555', font: { size: 11 } }, grid: { color: '#1a1a1a' } } } }
+  });
+
+  const paceToSec = p => { if (!p || p === '--' || p.length < 3) return null; const parts = p.split(':'); if (parts.length < 2) return null; return parseInt(parts[0]) * 60 + parseInt(parts[1]); };
+  const byType = { hyrox: [], intenso: [], medio_intenso: [], medio: [], leggero: [] };
+  ACTIVITIES.filter(a => a.distanza > 3 && a.passo_medio && a.passo_medio !== '--').forEach(a => {
+    const s = paceToSec(a.passo_medio);
+    if (s && s < 800 && byType[a.intensita]) byType[a.intensita].push(s);
+  });
+  const avgPace = Object.entries(byType).map(([k, v]) => v.length ? Math.round(v.reduce((a,b) => a+b, 0) / v.length) : null);
+  new Chart(document.getElementById('paceChart'), {
+    type: 'bar',
+    data: {
+      labels: ['HYROX', 'Intenso', 'Medio-int.', 'Medio', 'Leggero'],
+      datasets: [{ label: 'Secondi/km', data: avgPace, backgroundColor: ['#e8003c80', '#ff6b0080', '#f59e0b80', '#3b82f680', '#10b98180'], borderColor: ['#e8003c', '#ff6b00', '#f59e0b', '#3b82f6', '#10b981'], borderWidth: 1, borderRadius: 4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: v => { const s = v.raw; return s ? Math.floor(s/60) + ':' + String(s%60).padStart(2,'0') + ' min/km' : 'N/A'; } } } },
+      scales: { x: { ticks: { color: '#555', font: { size: 11 } }, grid: { color: '#1a1a1a' } }, y: { ticks: { color: '#555', font: { size: 11 }, callback: v => Math.floor(v/60) + ':' + String(v%60).padStart(2,'0') }, grid: { color: '#1a1a1a' }, min: 240, max: 540 } }
+    }
+  });
+
+  const totKm = Math.round(ACTIVITIES.filter(a=>a.distanza>0).reduce((s,a)=>s+a.distanza,0));
+  document.getElementById('tot-km').textContent = totKm.toLocaleString('it');
+  const fcs = ACTIVITIES.filter(a=>a.fc_media>60).map(a=>a.fc_media);
+  document.getElementById('avg-fc').textContent = Math.round(fcs.reduce((s,v)=>s+v,0)/fcs.length);
+
+  const gara = new Date('2026-05-30');
+  const oggi = new Date();
+  const diff = Math.ceil((gara - oggi) / 86400000);
+  document.getElementById('days-countdown').textContent = Math.max(0, diff);
+}
+
+renderDay('intenso', ACTIVITIES[0]);
+renderWeek();
+setTimeout(renderCharts, 100);
+</script>
+</body>
+</html>
